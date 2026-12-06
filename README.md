@@ -7,7 +7,7 @@ Dark, minimalist, frosted-glass design. All text can be edited in the Payload ad
 
 ## Getting started
 
-Requires Node.js 20.19 or newer.
+Requires Node.js 22.23.5+, 24.22.3+ or 26.13.1+ (the range Payload 3.94 supports).
 
 ```bash
 cp .env.example .env          # then set PAYLOAD_SECRET
@@ -16,6 +16,8 @@ npm run generate:importmap
 npm run generate:types
 npm run dev
 ```
+
+On Windows, keep the project in a short path (for example `C:devscarlet-rose`). Long paths are off by default, and `npm install` fails when a nested binary such as esbuild ends up past 260 characters.
 
 - Site: http://localhost:3000
 - Admin: http://localhost:3000/admin (create the first user on your first visit)

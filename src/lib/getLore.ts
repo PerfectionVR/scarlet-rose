@@ -57,6 +57,15 @@ function normalize(doc: unknown): Lore {
   }
 }
 
+/** True when the error (or any of its causes) is SQLite's "no such table". */
+function isMissingTable(error: unknown): boolean {
+  for (let current = error, depth = 0; current instanceof Error && depth < 5; depth++) {
+    if (current.message.includes('no such table')) return true
+    current = current.cause
+  }
+  return false
+}
+
 /** Loads the Order's lore from Payload, falling back to the default copy. */
 export async function getLore(): Promise<Lore> {
   try {
@@ -64,7 +73,12 @@ export async function getLore(): Promise<Lore> {
     const doc: unknown = await payload.findGlobal({ slug: 'order-lore', depth: 0 })
     return normalize(doc)
   } catch (error) {
-    console.error('[scarlet-rose] Could not load lore from Payload, using defaults.', error)
+    if (isMissingTable(error)) {
+      // Fresh database (e.g. the first production build): the schema does not exist yet.
+      console.warn('[scarlet-rose] Lore tables not created yet, using the default copy.')
+    } else {
+      console.error('[scarlet-rose] Could not load lore from Payload, using defaults.', error)
+    }
     return defaultLore
   }
 }
