@@ -1,0 +1,105 @@
+'use server'
+
+import config from '@payload-config'
+import { revalidatePath } from 'next/cache'
+import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { getPayload } from 'payload'
+
+import { clearanceForVisibility, isFate, isKind, isVisibility } from '@/content/vault'
+import { getViewer, SESSION_COOKIE } from '@/lib/session'
+import { getVaultItem, keeperIdOf } from '@/lib/vault'
+
+export type VaultFormValues = {
+  name: string
+  kind: string
+  origin: string
+  description: string
+  visibility: string
+  fate: string
+}
+
+export type VaultFormState = {
+  error?: string
+  values?: VaultFormValues
+}
+
+const field = (formData: FormData, name: string): string => {
+  const value = formData.get(name)
+  return typeof value === 'string' ? value.trim() : ''
+}
+
+/** Records a new item, or amends an existing one when the form carries an id. */
+export async function saveVaultItem(
+  _previous: VaultFormState,
+  formData: FormData,
+): Promise<VaultFormState> {
+  const values: VaultFormValues = {
+    name: field(formData, 'name'),
+    kind: field(formData, 'kind'),
+    origin: field(formData, 'origin'),
+    description: field(formData, 'description'),
+    visibility: field(formData, 'visibility'),
+    fate: field(formData, 'fate'),
+  }
+  const fail = (error: string): VaultFormState => ({ error, values })
+
+  const { member, clearance } = await getViewer()
+  if (!member || clearance < 1) return fail('The vault does not know your hand.')
+
+  if (!values.name) return fail('A thing kept must be named.')
+  if (values.name.length > 120) return fail('The name is too long for the ledger.')
+  if (values.origin.length > 120) return fail('Its origin is too long for the ledger.')
+  if (!values.description) return fail('Write how the Order remembers it.')
+  if (values.description.length > 4000) return fail('The account is too long for the ledger.')
+  if (!isKind(values.kind) || !isVisibility(values.visibility) || !isFate(values.fate)) {
+    return fail('The ledger does not accept that entry.')
+  }
+  if (clearanceForVisibility(values.visibility) > clearance) {
+    return fail('You may not seal a thing behind a door you cannot open.')
+  }
+
+  const data = {
+    name: values.name,
+    kind: values.kind,
+    origin: values.origin || null,
+    description: values.description,
+    visibility: values.visibility,
+    fate: values.fate,
+  }
+
+  try {
+    const payload = await getPayload({ config })
+    const rawId = field(formData, 'id')
+
+    if (rawId) {
+      const item = await getVaultItem(Number(rawId))
+      const mayAmend =
+        item !== null &&
+        clearanceForVisibility(item.visibility) <= clearance &&
+        (clearance === 2 || keeperIdOf(item) === member.id)
+      if (!item || !mayAmend) return fail('That entry is not yours to amend.')
+
+      await payload.update({ collection: 'vault-items', id: item.id, data, depth: 0 })
+    } else {
+      await payload.create({
+        collection: 'vault-items',
+        data: { ...data, keeper: member.id },
+        depth: 0,
+      })
+    }
+  } catch (error) {
+    console.error('[scarlet-rose] Could not save the vault item.', error)
+    return fail('The ledger would not take the ink. Try again.')
+  }
+
+  revalidatePath('/vault')
+  redirect('/vault')
+}
+
+/** Ends the member session. */
+export async function signOut(): Promise<void> {
+  const cookieStore = await cookies()
+  cookieStore.delete(SESSION_COOKIE)
+  redirect('/vault')
+}
