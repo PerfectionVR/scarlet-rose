@@ -1,0 +1,52 @@
+import 'server-only'
+
+import config from '@payload-config'
+import { getPayload } from 'payload'
+
+import { visibleTo, type Clearance } from '@/content/vault'
+import type { VaultItem } from '@/payload-types'
+
+export type VaultView = {
+  items: VaultItem[]
+  /** How many items exist that this viewer may not see. */
+  hidden: number
+}
+
+/** Everything in the vault that someone with the given clearance may look upon. */
+export async function getVault(clearance: Clearance): Promise<VaultView> {
+  const levels = visibleTo(clearance)
+  try {
+    const payload = await getPayload({ config })
+    const [visible, hidden] = await Promise.all([
+      payload.find({
+        collection: 'vault-items',
+        where: { visibility: { in: levels } },
+        sort: '-createdAt',
+        limit: 200,
+        depth: 1,
+      }),
+      payload.count({
+        collection: 'vault-items',
+        where: { visibility: { not_in: levels } },
+      }),
+    ])
+    return { items: visible.docs, hidden: hidden.totalDocs }
+  } catch (error) {
+    console.error('[scarlet-rose] Could not open the vault.', error)
+    return { items: [], hidden: 0 }
+  }
+}
+
+/** A single item, or null when it does not exist. Callers must check clearance. */
+export async function getVaultItem(id: number): Promise<VaultItem | null> {
+  if (!Number.isInteger(id) || id <= 0) return null
+  const payload = await getPayload({ config })
+  return payload.findByID({ collection: 'vault-items', id, depth: 0, disableErrors: true })
+}
+
+/** The keeper's id, whether the relationship is populated or not. */
+export const keeperIdOf = (item: VaultItem): number | null => {
+  const keeper = item.keeper
+  if (keeper === null || keeper === undefined) return null
+  return typeof keeper === 'object' ? keeper.id : keeper
+}

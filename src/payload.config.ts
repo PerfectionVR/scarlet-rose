@@ -7,7 +7,9 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
 import { Media } from './collections/Media'
+import { Members } from './collections/Members'
 import { Users } from './collections/Users'
+import { VaultItems } from './collections/VaultItems'
 import { OrderLore } from './globals/OrderLore'
 
 const filename = fileURLToPath(import.meta.url)
@@ -23,7 +25,7 @@ export default buildConfig({
       titleSuffix: ' · Scarlet Rose',
     },
   },
-  collections: [Users, Media],
+  collections: [Users, Members, VaultItems, Media],
   globals: [OrderLore],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET ?? '',

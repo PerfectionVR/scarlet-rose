@@ -68,6 +68,8 @@ export interface Config {
   blocks: {};
   collections: {
     users: User;
+    members: Member;
+    'vault-items': VaultItem;
     media: Media;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -77,6 +79,8 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
+    members: MembersSelect<false> | MembersSelect<true>;
+    'vault-items': VaultItemsSelect<false> | VaultItemsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -148,6 +152,79 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Everyone who has signed in with Discord. Set a rank to grant access to the vault.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "members".
+ */
+export interface Member {
+  id: number;
+  /**
+   * Shown on the site. Taken from Discord on first sign-in.
+   */
+  displayName: string;
+  /**
+   * Petitioners see only what is on display. Bloomwarders and Thornwarders see members-only items and may record items. Emberwarders and the Rosewarder see everything.
+   */
+  rank: 'petitioner' | 'bloomwarder' | 'thornwarder' | 'emberwarder' | 'rosewarder';
+  /**
+   * Optional. Their character in the Order.
+   */
+  characterName?: string | null;
+  /**
+   * Discord user ID. To admit someone before their first sign-in, create them here with their ID.
+   */
+  discordId: string;
+  /**
+   * Discord username, refreshed on every sign-in.
+   */
+  username?: string | null;
+  lastLoginAt?: string | null;
+  /**
+   * Private. Never shown on the site.
+   */
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Everything the Order has vaulted. Members also record items from the site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "vault-items".
+ */
+export interface VaultItem {
+  id: number;
+  name: string;
+  kind?: ('relic' | 'tome' | 'arms' | 'font' | 'curiosity') | null;
+  /**
+   * Who may look upon it.
+   */
+  visibility: 'public' | 'members' | 'inner';
+  /**
+   * Denied: it could not be kept, so it was unmade.
+   */
+  fate: 'kept' | 'denied';
+  /**
+   * Where it was found.
+   */
+  origin?: string | null;
+  /**
+   * The roleplay account, written as the Order would remember it.
+   */
+  description: string;
+  /**
+   * Optional. Original art only.
+   */
+  image?: (number | null) | Media;
+  /**
+   * The member who recorded it.
+   */
+  keeper?: (number | null) | Member;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
@@ -193,6 +270,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'members';
+        value: number | Member;
+      } | null)
+    | ({
+        relationTo: 'vault-items';
+        value: number | VaultItem;
       } | null)
     | ({
         relationTo: 'media';
@@ -262,6 +347,37 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "members_select".
+ */
+export interface MembersSelect<T extends boolean = true> {
+  displayName?: T;
+  rank?: T;
+  characterName?: T;
+  discordId?: T;
+  username?: T;
+  lastLoginAt?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "vault-items_select".
+ */
+export interface VaultItemsSelect<T extends boolean = true> {
+  name?: T;
+  kind?: T;
+  visibility?: T;
+  fate?: T;
+  origin?: T;
+  description?: T;
+  image?: T;
+  keeper?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
