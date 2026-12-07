@@ -29,8 +29,8 @@ Saving refreshes the home page right away. Until the lore has been saved once, t
 
 There are two kinds of account, kept apart on purpose:
 
-- **Users** are CMS administrators. They sign in at  with email and password.
-- **Members** are everyone else. They sign in on the site with Discord, at .
+- **Users** are CMS administrators. They sign in at `/admin` with email and password.
+- **Members** are everyone else. They sign in on the site with Discord, at `/vault`.
 
 A member is created as a **Petitioner** the first time they sign in. Open **The Order → Members** in the admin and set their rank to grant access:
 
@@ -40,17 +40,17 @@ A member is created as a **Petitioner** the first time they sign in. Open **The 
 | Bloomwarder, Thornwarder  | On display and members-only        | Yes              |
 | Emberwarder, Rosewarder   | Everything, including inner circle | Yes              |
 
-Members record items at : a name, kind, origin, roleplay account, who may see it, and its fate (kept or denied). They can amend their own entries; the inner circle can amend any. Administrators manage everything, including images and removal, under **The Order → Vault Items**.
+Members record items at `/vault/new`: a name, kind, origin, roleplay account, who may see it, and its fate (kept or denied). They can amend their own entries; the inner circle can amend any. Administrators manage everything, including images and removal, under **The Order → Vault Items**.
 
 A change of rank applies on the member's next page load. Deleting a member signs them out.
 
 ### Discord setup
 
 1. Create an application at https://discord.com/developers/applications.
-2. Under **OAuth2**, add the redirect  (locally: ).
-3. Copy the client ID and client secret into  as  and , and set .
+2. Under **OAuth2**, add the redirect `<SITE_URL>/auth/discord/callback` (locally: `http://localhost:3000/auth/discord/callback`).
+3. Copy the client ID and client secret into `.env` as `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`, and set `SITE_URL`.
 
-Only the  scope is requested: the site stores the Discord user ID and username, nothing else. For automated tests,  can point the flow at a stand-in server.
+Only the `identify` scope is requested: the site stores the Discord user ID and username, nothing else. For automated tests, `DISCORD_API_URL` can point the flow at a stand-in server.
 
 ## Scripts
 
