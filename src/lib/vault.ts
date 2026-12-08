@@ -3,7 +3,7 @@ import 'server-only'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { visibleTo, type Clearance } from '@/content/vault'
+import { rarityRank, visibleTo, type Clearance } from '@/content/vault'
 import type { VaultItem } from '@/payload-types'
 
 export type VaultView = {
@@ -30,7 +30,9 @@ export async function getVault(clearance: Clearance): Promise<VaultView> {
         where: { visibility: { not_in: levels } },
       }),
     ])
-    return { items: visible.docs, hidden: hidden.totalDocs }
+    // Most precious first; within a rarity, newest first (the query's order).
+    const items = [...visible.docs].sort((a, b) => rarityRank(b.rarity) - rarityRank(a.rarity))
+    return { items, hidden: hidden.totalDocs }
   } catch (error) {
     console.error('[scarlet-rose] Could not open the vault.', error)
     return { items: [], hidden: 0 }

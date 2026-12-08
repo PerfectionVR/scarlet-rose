@@ -44,6 +44,7 @@ export default async function EditVaultItemPage({ params }: Props) {
             initial={{
               name: item.name,
               kind: item.kind ?? 'relic',
+              rarity: item.rarity,
               origin: item.origin ?? '',
               description: item.description,
               visibility: item.visibility,

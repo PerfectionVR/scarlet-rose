@@ -44,6 +44,21 @@ export const KINDS = [
 
 export type Kind = (typeof KINDS)[number]['value']
 
+/** Lowest to highest. The order here is the order of worth. */
+export const RARITIES = [
+  { value: 'common', label: 'Common' },
+  { value: 'uncommon', label: 'Uncommon' },
+  { value: 'rare', label: 'Rare' },
+  { value: 'epic', label: 'Epic' },
+  { value: 'legendary', label: 'Legendary' },
+] as const
+
+export type Rarity = (typeof RARITIES)[number]['value']
+
+/** Position of a rarity in the order of worth; unknown values rank lowest. */
+export const rarityRank = (rarity: unknown): number =>
+  RARITIES.findIndex((option) => option.value === rarity)
+
 export const FATES = [
   { value: 'kept', label: 'Kept' },
   { value: 'denied', label: 'Denied' },
@@ -88,3 +103,4 @@ const isOneOf =
 export const isVisibility = isOneOf(VISIBILITIES)
 export const isKind = isOneOf(KINDS)
 export const isFate = isOneOf(FATES)
+export const isRarity = isOneOf(RARITIES)

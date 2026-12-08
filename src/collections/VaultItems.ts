@@ -1,7 +1,7 @@
 import { revalidatePath } from 'next/cache'
 import type { CollectionConfig } from 'payload'
 
-import { FATES, KINDS, VISIBILITIES } from '@/content/vault'
+import { FATES, KINDS, RARITIES, VISIBILITIES } from '@/content/vault'
 
 const refreshVault = () => {
   try {
@@ -18,7 +18,7 @@ export const VaultItems: CollectionConfig = {
   admin: {
     group: 'The Order',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'kind', 'visibility', 'fate', 'keeper'],
+    defaultColumns: ['name', 'rarity', 'kind', 'visibility', 'fate', 'keeper'],
     description: 'Everything the Order has vaulted. Members also record items from the site.',
   },
   access: {
@@ -39,6 +39,14 @@ export const VaultItems: CollectionConfig = {
       type: 'row',
       fields: [
         { name: 'kind', type: 'select', options: [...KINDS], defaultValue: 'relic' },
+        {
+          name: 'rarity',
+          type: 'select',
+          required: true,
+          defaultValue: 'common',
+          options: [...RARITIES],
+          admin: { description: 'Its worth to the Order.' },
+        },
         {
           name: 'visibility',
           type: 'select',

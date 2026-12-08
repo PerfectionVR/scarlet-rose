@@ -10,6 +10,7 @@ import {
   clearanceForVisibility,
   isFate,
   isKind,
+  isRarity,
   isVisibility,
   NAME_MAX_LENGTH,
   NAME_MIN_LENGTH,
@@ -20,6 +21,7 @@ import { getVaultItem, keeperIdOf } from '@/lib/vault'
 export type VaultFormValues = {
   name: string
   kind: string
+  rarity: string
   origin: string
   description: string
   visibility: string
@@ -44,6 +46,7 @@ export async function saveVaultItem(
   const values: VaultFormValues = {
     name: field(formData, 'name'),
     kind: field(formData, 'kind'),
+    rarity: field(formData, 'rarity'),
     origin: field(formData, 'origin'),
     description: field(formData, 'description'),
     visibility: field(formData, 'visibility'),
@@ -59,7 +62,12 @@ export async function saveVaultItem(
   if (values.origin.length > 120) return fail('Its origin is too long for the ledger.')
   if (!values.description) return fail('Write how the Order remembers it.')
   if (values.description.length > 4000) return fail('The account is too long for the ledger.')
-  if (!isKind(values.kind) || !isVisibility(values.visibility) || !isFate(values.fate)) {
+  if (
+    !isKind(values.kind) ||
+    !isRarity(values.rarity) ||
+    !isVisibility(values.visibility) ||
+    !isFate(values.fate)
+  ) {
     return fail('The ledger does not accept that entry.')
   }
   if (clearanceForVisibility(values.visibility) > clearance) {
@@ -69,6 +77,7 @@ export async function saveVaultItem(
   const data = {
     name: values.name,
     kind: values.kind,
+    rarity: values.rarity,
     origin: values.origin || null,
     description: values.description,
     visibility: values.visibility,

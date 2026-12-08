@@ -16,3 +16,6 @@ media/
 .DS_Store
 npm-debug.log*
 *.db.bak
+
+# Local seed data (members-only lore stays out of the public repo)
+/seed/
