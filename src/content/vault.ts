@@ -17,6 +17,12 @@ export type Rank = (typeof RANKS)[number]['value']
 export const NAME_MIN_LENGTH = 2
 export const NAME_MAX_LENGTH = 40
 
+export const PETITION_STATUSES = [
+  { value: 'pending', label: 'Pending' },
+  { value: 'accepted', label: 'Accepted' },
+  { value: 'declined', label: 'Declined' },
+] as const
+
 /** What a member may upload as an item's likeness. */
 export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const
 export const IMAGE_MAX_BYTES = 8 * 1024 * 1024

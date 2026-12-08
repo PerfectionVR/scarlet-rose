@@ -8,6 +8,7 @@ import sharp from 'sharp'
 
 import { Media } from './collections/Media'
 import { Members } from './collections/Members'
+import { Petitions } from './collections/Petitions'
 import { Users } from './collections/Users'
 import { VaultItems } from './collections/VaultItems'
 import { OrderLore } from './globals/OrderLore'
@@ -25,7 +26,7 @@ export default buildConfig({
       titleSuffix: ' · Scarlet Rose',
     },
   },
-  collections: [Users, Members, VaultItems, Media],
+  collections: [Users, Members, Petitions, VaultItems, Media],
   globals: [OrderLore],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET ?? '',

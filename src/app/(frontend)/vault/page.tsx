@@ -78,7 +78,10 @@ export default async function VaultPage({ searchParams }: Props) {
                   {clearance < 1 ? (
                     <p className="mt-3 max-w-md text-sm/6 text-petal-100/60">
                       You are known to the Rose. You are not yet of it. A warder will weigh you in
-                      time.
+                      time.{' '}
+                      <Link href="/petition" className="text-petal-200 underline-offset-4 hover:underline">
+                        Or petition the Rose.
+                      </Link>
                     </p>
                   ) : null}
                   <NameForm name={member.displayName} />

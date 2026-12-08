@@ -259,6 +259,14 @@ export default async function HomePage() {
               <span className="h-4 w-px bg-white/15" />
               <span className="font-medium text-petal-50">{recruitment.contactValue}</span>
             </div>
+            <div className="relative mt-6">
+              <Link
+                href="/petition"
+                className="text-sm text-petal-200/80 underline-offset-4 transition hover:text-petal-50 hover:underline"
+              >
+                Or petition the Rose in writing
+              </Link>
+            </div>
           </div>
         </section>
       </main>
