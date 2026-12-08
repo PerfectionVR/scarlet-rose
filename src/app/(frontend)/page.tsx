@@ -1,3 +1,5 @@
+import Image from 'next/image'
+import Link from 'next/link'
 import type { CSSProperties } from 'react'
 
 import { Ambient } from '@/components/Ambient'
@@ -5,6 +7,7 @@ import { Nav } from '@/components/Nav'
 import { Section } from '@/components/Section'
 import { Sigil } from '@/components/Sigil'
 import { getLore } from '@/lib/getLore'
+import { getDisplayed } from '@/lib/vault'
 
 // Re-render at most once a minute; edits in the admin also revalidate instantly.
 export const revalidate = 60
@@ -14,7 +17,7 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` })
 
 export default async function HomePage() {
-  const lore = await getLore()
+  const [lore, displayed] = await Promise.all([getLore(), getDisplayed(3)])
   const { hero, creed, hierarchy, reach, closing, recruitment } = lore
 
   return (
@@ -163,6 +166,64 @@ export default async function HomePage() {
             ))}
           </div>
         </Section>
+
+        {/* A little of the vault */}
+        {displayed.length > 0 ? (
+          <>
+            <div className="hairline" />
+            <Section
+              id="kept"
+              kicker="The Vault"
+              title="A Little of What Is Kept"
+              intro="These may be looked upon. Most may not."
+            >
+              <div className="grid gap-4 sm:grid-cols-3">
+                {displayed.map((item) => {
+                  const image = typeof item.image === 'object' ? item.image : null
+                  return (
+                    <Link
+                      key={item.id}
+                      href={`/vault/${item.id}`}
+                      className="glass group flex flex-col overflow-hidden rounded-3xl transition duration-500 hover:-translate-y-0.5 hover:border-petal-300/25"
+                    >
+                      {image?.url && image.width && image.height ? (
+                        <Image
+                          src={image.url}
+                          alt=""
+                          width={image.width}
+                          height={image.height}
+                          unoptimized
+                          className="h-44 w-full object-cover"
+                        />
+                      ) : null}
+                      <div className="p-7">
+                        {item.origin ? (
+                          <p className="text-[11px] tracking-[0.25em] text-petal-300/70 uppercase">
+                            {item.origin}
+                          </p>
+                        ) : null}
+                        <h3 className="mt-3 font-display text-2xl font-medium text-petal-50">
+                          {item.name}
+                        </h3>
+                        <p className="mt-4 line-clamp-3 text-sm/6 text-petal-100/55">
+                          {item.description}
+                        </p>
+                      </div>
+                    </Link>
+                  )
+                })}
+              </div>
+              <div className="mt-10 text-center">
+                <Link
+                  href="/vault"
+                  className="glass inline-block rounded-full px-6 py-3 text-sm font-medium text-petal-50 transition hover:bg-white/10"
+                >
+                  Enter the vault
+                </Link>
+              </div>
+            </Section>
+          </>
+        ) : null}
 
         {/* Closing quote */}
         <figure className="mx-auto max-w-3xl py-24 text-center sm:py-32">
