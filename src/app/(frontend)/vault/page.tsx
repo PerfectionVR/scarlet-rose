@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 
 import { Ambient } from '@/components/Ambient'
+import { NameForm } from '@/components/NameForm'
 import { Nav } from '@/components/Nav'
 import { Section } from '@/components/Section'
 import { KINDS, RANK_TITLES, VISIBILITIES } from '@/content/vault'
@@ -60,9 +61,7 @@ export default async function VaultPage({ searchParams }: Props) {
             {member ? (
               <>
                 <div>
-                  <p className="font-display text-2xl text-petal-50">
-                    {member.characterName || member.displayName}
-                  </p>
+                  <p className="font-display text-2xl text-petal-50">{member.displayName}</p>
                   <p className="mt-1 text-[11px] tracking-[0.25em] text-petal-300/70 uppercase">
                     {RANK_TITLES[member.rank]}
                   </p>
@@ -72,6 +71,7 @@ export default async function VaultPage({ searchParams }: Props) {
                       time.
                     </p>
                   ) : null}
+                  <NameForm name={member.displayName} />
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   {clearance >= 1 ? (
@@ -211,7 +211,7 @@ function VaultCard({ item, mayAmend }: { item: VaultItem; mayAmend: boolean }) {
 
         {keeper ? (
           <p className="mt-4 text-xs text-petal-100/35">
-            Recorded by {keeper.characterName || keeper.displayName}
+            Recorded by {keeper.displayName}
           </p>
         ) : null}
       </div>

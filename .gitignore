@@ -15,3 +15,4 @@ media/
 
 .DS_Store
 npm-debug.log*
+*.db.bak

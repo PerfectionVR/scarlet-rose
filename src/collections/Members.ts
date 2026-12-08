@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { RANKS } from '@/content/vault'
+import { NAME_MAX_LENGTH, RANKS } from '@/content/vault'
 
 /**
  * People who sign in to the public site with Discord. Separate from `users`,
@@ -27,9 +27,14 @@ export const Members: CollectionConfig = {
   fields: [
     {
       name: 'displayName',
+      label: 'Character name',
       type: 'text',
       required: true,
-      admin: { description: 'Shown on the site. Taken from Discord on first sign-in.' },
+      maxLength: NAME_MAX_LENGTH,
+      admin: {
+        description:
+          'The name shown on the site. Starts as their Discord name; members may change it themselves.',
+      },
     },
     {
       name: 'rank',
@@ -41,11 +46,6 @@ export const Members: CollectionConfig = {
         description:
           'Petitioners see only what is on display. Bloomwarders and Thornwarders see members-only items and may record items. Emberwarders and the Rosewarder see everything.',
       },
-    },
-    {
-      name: 'characterName',
-      type: 'text',
-      admin: { description: 'Optional. Their character in the Order.' },
     },
     {
       name: 'discordId',
