@@ -6,7 +6,14 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 
-import { clearanceForVisibility, isFate, isKind, isVisibility } from '@/content/vault'
+import {
+  clearanceForVisibility,
+  isFate,
+  isKind,
+  isVisibility,
+  NAME_MAX_LENGTH,
+  NAME_MIN_LENGTH,
+} from '@/content/vault'
 import { getViewer, SESSION_COOKIE } from '@/lib/session'
 import { getVaultItem, keeperIdOf } from '@/lib/vault'
 
@@ -95,6 +102,45 @@ export async function saveVaultItem(
 
   revalidatePath('/vault')
   redirect('/vault')
+}
+
+export type NameFormState = {
+  error?: string
+  saved?: boolean
+}
+
+/** Lets a signed-in member choose the character name they are shown by. */
+export async function setCharacterName(
+  _previous: NameFormState,
+  formData: FormData,
+): Promise<NameFormState> {
+  const { member } = await getViewer()
+  if (!member) return { error: 'The Rose does not know you.' }
+
+  // Turn control characters into spaces, then collapse runs of whitespace.
+  const name = field(formData, 'name')
+    .replace(/\p{Cc}/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+  if (name.length < NAME_MIN_LENGTH) return { error: 'A name needs at least two letters.' }
+  if (name.length > NAME_MAX_LENGTH) return { error: 'That name is too long for the ledger.' }
+
+  try {
+    const payload = await getPayload({ config })
+    await payload.update({
+      collection: 'members',
+      id: member.id,
+      data: { displayName: name },
+      depth: 0,
+    })
+  } catch (error) {
+    console.error('[scarlet-rose] Could not save the character name.', error)
+    return { error: 'The ledger would not take the ink. Try again.' }
+  }
+
+  revalidatePath('/vault')
+  return { saved: true }
 }
 
 /** Ends the member session. */

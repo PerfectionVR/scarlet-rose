@@ -160,17 +160,13 @@ export interface User {
 export interface Member {
   id: number;
   /**
-   * Shown on the site. Taken from Discord on first sign-in.
+   * The name shown on the site. Starts as their Discord name; members may change it themselves.
    */
   displayName: string;
   /**
    * Petitioners see only what is on display. Bloomwarders and Thornwarders see members-only items and may record items. Emberwarders and the Rosewarder see everything.
    */
   rank: 'petitioner' | 'bloomwarder' | 'thornwarder' | 'emberwarder' | 'rosewarder';
-  /**
-   * Optional. Their character in the Order.
-   */
-  characterName?: string | null;
   /**
    * Discord user ID. To admit someone before their first sign-in, create them here with their ID.
    */
@@ -355,7 +351,6 @@ export interface UsersSelect<T extends boolean = true> {
 export interface MembersSelect<T extends boolean = true> {
   displayName?: T;
   rank?: T;
-  characterName?: T;
   discordId?: T;
   username?: T;
   lastLoginAt?: T;
