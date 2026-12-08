@@ -44,6 +44,10 @@ Members record items at `/vault/new`: a name, kind, rarity (common to legendary)
 
 A change of rank applies on the member's next page load. Deleting a member signs them out.
 
+### Petitions
+
+A signed-in Petitioner can ask to join at `/petition`: the name they are known by, who they are, and why the Rose should notice them. Petitions appear under **The Order → Petitions**. Set the status to Accepted or Declined to answer one; an optional answer is shown to the petitioner. Accepting does not change rank, so raise the member under **Members** as well. A member can have one pending petition at a time, and may ask again after a decline.
+
 ### Discord setup
 
 1. Create an application at https://discord.com/developers/applications.

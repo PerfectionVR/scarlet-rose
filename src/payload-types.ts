@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     users: User;
     members: Member;
+    petitions: Petition;
     'vault-items': VaultItem;
     media: Media;
     'payload-kv': PayloadKv;
@@ -80,6 +81,7 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     members: MembersSelect<false> | MembersSelect<true>;
+    petitions: PetitionsSelect<false> | PetitionsSelect<true>;
     'vault-items': VaultItemsSelect<false> | VaultItemsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -184,6 +186,26 @@ export interface Member {
   createdAt: string;
 }
 /**
+ * Requests to join. Set a status to answer one. Accepting does not change rank: raise the member under Members.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "petitions".
+ */
+export interface Petition {
+  id: number;
+  characterName: string;
+  status: 'pending' | 'accepted' | 'declined';
+  member: number | Member;
+  about: string;
+  plea: string;
+  /**
+   * Optional. Shown to the petitioner on the site once the status is not pending.
+   */
+  answer?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Everything the Order has vaulted. Members also record items from the site.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -276,6 +298,10 @@ export interface PayloadLockedDocument {
         value: number | Member;
       } | null)
     | ({
+        relationTo: 'petitions';
+        value: number | Petition;
+      } | null)
+    | ({
         relationTo: 'vault-items';
         value: number | VaultItem;
       } | null)
@@ -359,6 +385,20 @@ export interface MembersSelect<T extends boolean = true> {
   username?: T;
   lastLoginAt?: T;
   notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "petitions_select".
+ */
+export interface PetitionsSelect<T extends boolean = true> {
+  characterName?: T;
+  status?: T;
+  member?: T;
+  about?: T;
+  plea?: T;
+  answer?: T;
   updatedAt?: T;
   createdAt?: T;
 }
