@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="p" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f1b9c5"/>
+      <stop offset="45%" stop-color="#c22a4b"/>
+      <stop offset="100%" stop-color="#520d1f"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="#070508"/>
+  <circle cx="60" cy="60" r="52" fill="none" stroke="#f1b9c5" stroke-opacity="0.28" stroke-width="1.5"/>
+  <g fill="url(#p)" stroke="#fdf2f4" stroke-opacity="0.25" stroke-width="0.6">
+    <path d="M60 20 C73 32 74 49 60 60 C46 49 47 32 60 20 Z"/>
+    <path d="M60 20 C73 32 74 49 60 60 C46 49 47 32 60 20 Z" transform="rotate(72 60 60)"/>
+    <path d="M60 20 C73 32 74 49 60 60 C46 49 47 32 60 20 Z" transform="rotate(144 60 60)"/>
+    <path d="M60 20 C73 32 74 49 60 60 C46 49 47 32 60 20 Z" transform="rotate(216 60 60)"/>
+    <path d="M60 20 C73 32 74 49 60 60 C46 49 47 32 60 20 Z" transform="rotate(288 60 60)"/>
+  </g>
+  <g fill="#7a142d" stroke="#f9dde3" stroke-opacity="0.3" stroke-width="0.5">
+    <path d="M60 34 C68 41 68 52 60 60 C52 52 52 41 60 34 Z" transform="rotate(36 60 60)"/>
+    <path d="M60 34 C68 41 68 52 60 60 C52 52 52 41 60 34 Z" transform="rotate(108 60 60)"/>
+    <path d="M60 34 C68 41 68 52 60 60 C52 52 52 41 60 34 Z" transform="rotate(180 60 60)"/>
+    <path d="M60 34 C68 41 68 52 60 60 C52 52 52 41 60 34 Z" transform="rotate(252 60 60)"/>
+    <path d="M60 34 C68 41 68 52 60 60 C52 52 52 41 60 34 Z" transform="rotate(324 60 60)"/>
+  </g>
+  <circle cx="60" cy="60" r="5.5" fill="#2a0610" stroke="#ff7a45" stroke-opacity="0.55"/>
+  <circle cx="60" cy="60" r="2" fill="#ff7a45" fill-opacity="0.7"/>
+</svg>

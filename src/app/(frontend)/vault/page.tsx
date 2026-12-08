@@ -14,7 +14,7 @@ import type { VaultItem } from '@/payload-types'
 import { signOut } from './actions'
 
 export const metadata: Metadata = {
-  title: 'The Vault · The Order of the Scarlet Rose',
+  title: 'The Vault',
   description: 'What is precious is kept. A little of it may be looked upon.',
 }
 
@@ -58,7 +58,7 @@ export default async function VaultPage({ searchParams }: Props) {
       <Ambient />
       <Nav />
 
-      <main className="mx-auto max-w-6xl px-5 pt-10 sm:px-8">
+      <main id="content" className="mx-auto max-w-6xl px-5 pt-10 sm:px-8">
         <Section
           id="vault"
           kicker="The Vault"
@@ -102,7 +102,9 @@ export default async function VaultPage({ searchParams }: Props) {
                   named.
                 </p>
                 <div className="flex flex-col items-center gap-2">
-                  {/* A route handler, not a page: a plain anchor is correct here. */}
+                  {/* A route handler that redirects to Discord, not a page: it must be a
+                      plain anchor, so it is never prefetched. */}
+                  {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
                   <a href="/auth/discord" className={BUTTON}>
                     Present yourself
                   </a>

@@ -7,7 +7,7 @@ import { Section } from '@/components/Section'
 import { VaultForm } from '@/components/VaultForm'
 import { getViewer } from '@/lib/session'
 
-export const metadata: Metadata = { title: 'Record an Acquisition · The Order of the Scarlet Rose' }
+export const metadata: Metadata = { title: 'Record an Acquisition' }
 
 export default async function NewVaultItemPage() {
   const { member, clearance } = await getViewer()
@@ -17,7 +17,7 @@ export default async function NewVaultItemPage() {
     <>
       <Ambient />
       <Nav />
-      <main className="mx-auto max-w-3xl px-5 pt-10 sm:px-8">
+      <main id="content" className="mx-auto max-w-3xl px-5 pt-10 sm:px-8">
         <Section
           id="record"
           kicker="The Vault"
