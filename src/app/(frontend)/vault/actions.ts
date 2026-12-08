@@ -1,5 +1,7 @@
 'use server'
 
+import { randomBytes } from 'node:crypto'
+
 import config from '@payload-config'
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
@@ -8,6 +10,8 @@ import { getPayload } from 'payload'
 
 import {
   clearanceForVisibility,
+  IMAGE_MAX_BYTES,
+  IMAGE_TYPES,
   isFate,
   isKind,
   isRarity,
@@ -16,7 +20,7 @@ import {
   NAME_MIN_LENGTH,
 } from '@/content/vault'
 import { getViewer, SESSION_COOKIE } from '@/lib/session'
-import { getVaultItem, keeperIdOf } from '@/lib/vault'
+import { getVaultItem, imageIdOf, keeperIdOf } from '@/lib/vault'
 
 export type VaultFormValues = {
   name: string
@@ -37,6 +41,15 @@ const field = (formData: FormData, name: string): string => {
   const value = formData.get(name)
   return typeof value === 'string' ? value.trim() : ''
 }
+
+const IMAGE_EXTENSIONS: Record<(typeof IMAGE_TYPES)[number], string> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/webp': 'webp',
+}
+
+const isImageType = (type: string): type is (typeof IMAGE_TYPES)[number] =>
+  (IMAGE_TYPES as readonly string[]).includes(type)
 
 /** Records a new item, or amends an existing one when the form carries an id. */
 export async function saveVaultItem(
@@ -74,6 +87,16 @@ export async function saveVaultItem(
     return fail('You may not seal a thing behind a door you cannot open.')
   }
 
+  const upload = formData.get('image')
+  const image = upload instanceof File && upload.size > 0 ? upload : null
+  const removeImage = formData.get('removeImage') === 'on'
+  if (image && !isImageType(image.type)) {
+    return fail('A likeness must be a PNG, JPEG or WebP image.')
+  }
+  if (image && image.size > IMAGE_MAX_BYTES) {
+    return fail('That likeness is too large for the ledger.')
+  }
+
   const data = {
     name: values.name,
     kind: values.kind,
@@ -88,6 +111,23 @@ export async function saveVaultItem(
     const payload = await getPayload({ config })
     const rawId = field(formData, 'id')
 
+    // Stores the uploaded likeness under a random name, so its address cannot be guessed.
+    const storeImage = async (): Promise<number | null> => {
+      if (!image || !isImageType(image.type)) return null
+      const media = await payload.create({
+        collection: 'media',
+        data: { alt: values.name },
+        file: {
+          data: Buffer.from(await image.arrayBuffer()),
+          mimetype: image.type,
+          name: `${randomBytes(16).toString('hex')}.${IMAGE_EXTENSIONS[image.type]}`,
+          size: image.size,
+        },
+        depth: 0,
+      })
+      return media.id
+    }
+
     if (rawId) {
       const item = await getVaultItem(Number(rawId))
       const mayAmend =
@@ -96,11 +136,29 @@ export async function saveVaultItem(
         (clearance === 2 || keeperIdOf(item) === member.id)
       if (!item || !mayAmend) return fail('That entry is not yours to amend.')
 
-      await payload.update({ collection: 'vault-items', id: item.id, data, depth: 0 })
+      const previousImageId = imageIdOf(item)
+      const newImageId = await storeImage()
+      const replaced = newImageId !== null || removeImage
+
+      await payload.update({
+        collection: 'vault-items',
+        id: item.id,
+        data: replaced ? { ...data, image: newImageId } : data,
+        depth: 0,
+      })
+
+      // The old likeness is no longer shown anywhere; do not keep it.
+      if (replaced && previousImageId !== null) {
+        await payload
+          .delete({ collection: 'media', id: previousImageId })
+          .catch((error: unknown) =>
+            console.error('[scarlet-rose] Could not remove the old likeness.', error),
+          )
+      }
     } else {
       await payload.create({
         collection: 'vault-items',
-        data: { ...data, keeper: member.id },
+        data: { ...data, image: await storeImage(), keeper: member.id },
         depth: 0,
       })
     }

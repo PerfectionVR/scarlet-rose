@@ -40,6 +40,11 @@ export default async function EditVaultItemPage({ params }: Props) {
         >
           <VaultForm
             id={item.id}
+            currentImage={
+              typeof item.image === 'object' && item.image?.url
+                ? { url: item.image.url, alt: item.image.alt }
+                : undefined
+            }
             clearance={clearance}
             initial={{
               name: item.name,

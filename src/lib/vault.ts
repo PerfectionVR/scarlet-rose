@@ -43,7 +43,14 @@ export async function getVault(clearance: Clearance): Promise<VaultView> {
 export async function getVaultItem(id: number): Promise<VaultItem | null> {
   if (!Number.isInteger(id) || id <= 0) return null
   const payload = await getPayload({ config })
-  return payload.findByID({ collection: 'vault-items', id, depth: 0, disableErrors: true })
+  return payload.findByID({ collection: 'vault-items', id, depth: 1, disableErrors: true })
+}
+
+/** The image's id, whether the relationship is populated or not. */
+export const imageIdOf = (item: VaultItem): number | null => {
+  const image = item.image
+  if (image === null || image === undefined) return null
+  return typeof image === 'object' ? image.id : image
 }
 
 /** The keeper's id, whether the relationship is populated or not. */
