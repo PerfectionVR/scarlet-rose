@@ -6,6 +6,7 @@ import { FATES, KINDS, RARITIES, VISIBILITIES } from '@/content/vault'
 const refreshVault = () => {
   try {
     revalidatePath('/vault')
+    revalidatePath('/') // the home page shows a few items on display
   } catch {
     // Not running inside Next.js (e.g. Payload CLI); nothing to revalidate.
   }

@@ -39,6 +39,29 @@ export async function getVault(clearance: Clearance): Promise<VaultView> {
   }
 }
 
+/** A few of the finest things on display, for the front of the house. Pictured ones first. */
+export async function getDisplayed(count: number): Promise<VaultItem[]> {
+  try {
+    const payload = await getPayload({ config })
+    const found = await payload.find({
+      collection: 'vault-items',
+      where: { and: [{ visibility: { equals: 'public' } }, { fate: { equals: 'kept' } }] },
+      sort: '-createdAt',
+      limit: 200,
+      depth: 1,
+    })
+    const pictured = (item: VaultItem) => (item.image ? 1 : 0)
+    return [...found.docs]
+      .sort(
+        (a, b) => pictured(b) - pictured(a) || rarityRank(b.rarity) - rarityRank(a.rarity),
+      )
+      .slice(0, count)
+  } catch {
+    // The vault tables may not exist yet (fresh database); the page simply omits the section.
+    return []
+  }
+}
+
 /** A single item, or null when it does not exist. Callers must check clearance. */
 export async function getVaultItem(id: number): Promise<VaultItem | null> {
   if (!Number.isInteger(id) || id <= 0) return null
