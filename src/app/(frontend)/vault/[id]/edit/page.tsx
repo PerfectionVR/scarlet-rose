@@ -9,7 +9,7 @@ import { clearanceForVisibility } from '@/content/vault'
 import { getViewer } from '@/lib/session'
 import { getVaultItem, keeperIdOf } from '@/lib/vault'
 
-export const metadata: Metadata = { title: 'Amend an Entry · The Order of the Scarlet Rose' }
+export const metadata: Metadata = { title: 'Amend an Entry' }
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -31,7 +31,7 @@ export default async function EditVaultItemPage({ params }: Props) {
     <>
       <Ambient />
       <Nav />
-      <main className="mx-auto max-w-3xl px-5 pt-10 sm:px-8">
+      <main id="content" className="mx-auto max-w-3xl px-5 pt-10 sm:px-8">
         <Section
           id="amend"
           kicker="The Vault"

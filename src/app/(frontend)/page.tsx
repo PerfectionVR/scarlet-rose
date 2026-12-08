@@ -22,9 +22,12 @@ export default async function HomePage() {
       <Ambient />
       <Nav />
 
-      <main id="top" className="mx-auto max-w-6xl px-5 sm:px-8">
+      <main id="content" className="mx-auto max-w-6xl px-5 sm:px-8">
         {/* Hero */}
-        <section className="flex min-h-svh flex-col items-center justify-center pt-28 pb-16 text-center">
+        <section
+          id="top"
+          className="flex min-h-svh flex-col items-center justify-center pt-28 pb-16 text-center"
+        >
           <div className="group relative motion-safe:animate-rise">
             <Sigil
               animated

@@ -95,6 +95,7 @@ It also adds a few rules of its own: consistent type imports, unused variables p
 ### Version notes
 
 - **ESLint 9, not 10.** `eslint-config-next` depends on `eslint-plugin-react` and `eslint-plugin-import`, and neither supports ESLint 10 yet. Upgrade once they do.
+- **sharp 0.35.** The project uses the same sharp release as Next.js. With two different releases installed, loading the second one crashes the server on Windows.
 - **TypeScript 6.0, not 7.** typescript-eslint, and therefore `eslint-config-next`, supports TypeScript below 6.1.
 
 ## Database and deployment
