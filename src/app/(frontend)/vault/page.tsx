@@ -6,7 +6,7 @@ import { Ambient } from '@/components/Ambient'
 import { NameForm } from '@/components/NameForm'
 import { Nav } from '@/components/Nav'
 import { Section } from '@/components/Section'
-import { KINDS, RANK_TITLES, VISIBILITIES } from '@/content/vault'
+import { KINDS, RANK_TITLES, RARITIES, VISIBILITIES, type Rarity } from '@/content/vault'
 import { getViewer } from '@/lib/session'
 import { getVault, keeperIdOf } from '@/lib/vault'
 import type { VaultItem } from '@/payload-types'
@@ -31,6 +31,15 @@ const hiddenLine = (hidden: number): string =>
   hidden === 1
     ? 'One more lies behind a door that does not open for you.'
     : `${hidden} more lie behind doors that do not open for you.`
+
+/** Tint of the rarity mark on each card. Legendary burns the colour of the sigil's heart. */
+const RARITY_TINT: Record<Rarity, string> = {
+  common: 'border-white/15 text-petal-100/55',
+  uncommon: 'border-emerald-200/25 text-emerald-200/80',
+  rare: 'border-sky-200/25 text-sky-200/80',
+  epic: 'border-violet-200/30 text-violet-200/85',
+  legendary: 'border-ember/40 text-ember/90',
+}
 
 const BUTTON =
   'rounded-full bg-linear-to-b from-petal-400 to-petal-600 px-6 py-3 text-sm font-medium text-white shadow-[0_10px_40px_-12px_rgb(194_42_75/0.8)] transition hover:brightness-110'
@@ -191,6 +200,9 @@ function VaultCard({ item, mayAmend }: { item: VaultItem; mayAmend: boolean }) {
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-2 text-[11px] tracking-[0.2em] uppercase">
+          <span className={`rounded-full border px-2.5 py-0.5 ${RARITY_TINT[item.rarity]}`}>
+            {labelOf(RARITIES, item.rarity)}
+          </span>
           <span className="rounded-full border border-petal-300/20 px-2.5 py-0.5 text-petal-200/80">
             {labelOf(VISIBILITIES, item.visibility)}
           </span>

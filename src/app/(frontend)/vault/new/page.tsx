@@ -29,6 +29,7 @@ export default async function NewVaultItemPage() {
             initial={{
               name: '',
               kind: 'relic',
+              rarity: 'common',
               origin: '',
               description: '',
               visibility: 'members',

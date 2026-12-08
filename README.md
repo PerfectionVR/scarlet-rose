@@ -40,7 +40,7 @@ A member is created as a **Petitioner** the first time they sign in. Open **The 
 | Bloomwarder, Thornwarder  | On display and members-only        | Yes              |
 | Emberwarder, Rosewarder   | Everything, including inner circle | Yes              |
 
-Members record items at `/vault/new`: a name, kind, origin, roleplay account, who may see it, and its fate (kept or denied). Signed-in members can change the character name they are shown by, on the vault page. They can amend their own entries; the inner circle can amend any. Administrators manage everything, including images and removal, under **The Order → Vault Items**.
+Members record items at `/vault/new`: a name, kind, rarity (common to legendary), origin, roleplay account, who may see it, and its fate (kept or denied). Signed-in members can change the character name they are shown by, on the vault page. They can amend their own entries; the inner circle can amend any. Administrators manage everything, including images and removal, under **The Order → Vault Items**.
 
 A change of rank applies on the member's next page load. Deleting a member signs them out.
 

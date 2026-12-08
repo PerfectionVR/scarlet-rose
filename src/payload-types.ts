@@ -194,6 +194,10 @@ export interface VaultItem {
   name: string;
   kind?: ('relic' | 'tome' | 'arms' | 'font' | 'curiosity') | null;
   /**
+   * Its worth to the Order.
+   */
+  rarity: 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
+  /**
    * Who may look upon it.
    */
   visibility: 'public' | 'members' | 'inner';
@@ -365,6 +369,7 @@ export interface MembersSelect<T extends boolean = true> {
 export interface VaultItemsSelect<T extends boolean = true> {
   name?: T;
   kind?: T;
+  rarity?: T;
   visibility?: T;
   fate?: T;
   origin?: T;

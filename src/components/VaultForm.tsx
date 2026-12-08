@@ -12,6 +12,7 @@ import {
   clearanceForVisibility,
   FATES,
   KINDS,
+  RARITIES,
   VISIBILITIES,
   type Clearance,
 } from '@/content/vault'
@@ -59,6 +60,17 @@ export function VaultForm({ id, initial, clearance }: VaultFormProps) {
         </label>
 
         <label>
+          <span className={LABEL}>Its worth</span>
+          <select name="rarity" defaultValue={values.rarity} className={INPUT}>
+            {RARITIES.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="sm:col-span-2">
           <span className={LABEL}>Where it was found</span>
           <input name="origin" maxLength={120} defaultValue={values.origin} className={INPUT} />
         </label>
