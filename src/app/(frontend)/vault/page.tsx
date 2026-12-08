@@ -6,7 +6,9 @@ import { Ambient } from '@/components/Ambient'
 import { NameForm } from '@/components/NameForm'
 import { Nav } from '@/components/Nav'
 import { Section } from '@/components/Section'
-import { KINDS, RANK_TITLES, RARITIES, VISIBILITIES, type Rarity } from '@/content/vault'
+import { RarityMark } from '@/components/RarityMark'
+import { VaultFilters } from '@/components/VaultFilters'
+import { isKind, isRarity, KINDS, RANK_TITLES, VISIBILITIES } from '@/content/vault'
 import { getViewer } from '@/lib/session'
 import { getVault, keeperIdOf } from '@/lib/vault'
 import type { VaultItem } from '@/payload-types'
@@ -32,25 +34,24 @@ const hiddenLine = (hidden: number): string =>
     ? 'One more lies behind a door that does not open for you.'
     : `${hidden} more lie behind doors that do not open for you.`
 
-/** Tint of the rarity mark on each card. Legendary burns the colour of the sigil's heart. */
-const RARITY_TINT: Record<Rarity, string> = {
-  common: 'border-white/15 text-petal-100/55',
-  uncommon: 'border-emerald-200/25 text-emerald-200/80',
-  rare: 'border-sky-200/25 text-sky-200/80',
-  epic: 'border-violet-200/30 text-violet-200/85',
-  legendary: 'border-ember/40 text-ember/90',
-}
-
 const BUTTON =
   'rounded-full bg-linear-to-b from-petal-400 to-petal-600 px-6 py-3 text-sm font-medium text-white shadow-[0_10px_40px_-12px_rgb(194_42_75/0.8)] transition hover:brightness-110'
 const QUIET_BUTTON =
   'cursor-pointer rounded-full px-5 py-3 text-sm text-petal-100/60 transition hover:bg-white/5 hover:text-petal-50'
 
-type Props = { searchParams: Promise<{ gate?: string | string[] }> }
+type Query = string | string[] | undefined
+type Props = { searchParams: Promise<{ gate?: Query; rarity?: Query; kind?: Query }> }
 
 export default async function VaultPage({ searchParams }: Props) {
-  const [{ member, clearance }, { gate }] = await Promise.all([getViewer(), searchParams])
+  const [{ member, clearance }, query] = await Promise.all([getViewer(), searchParams])
+  const { gate } = query
   const { items, hidden } = await getVault(clearance)
+
+  const rarity = isRarity(query.rarity) ? query.rarity : null
+  const kind = isKind(query.kind) ? query.kind : null
+  const shown = items.filter(
+    (item) => (!rarity || item.rarity === rarity) && (!kind || item.kind === kind),
+  )
   const gateMessage = typeof gate === 'string' ? GATE_MESSAGES[gate] : undefined
 
   return (
@@ -123,9 +124,11 @@ export default async function VaultPage({ searchParams }: Props) {
           ) : null}
 
           {/* The galleries */}
-          {items.length > 0 ? (
-            <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {items.map((item) => (
+          {items.length > 0 ? <VaultFilters items={items} rarity={rarity} kind={kind} /> : null}
+
+          {shown.length > 0 ? (
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {shown.map((item) => (
                 <VaultCard
                   key={item.id}
                   item={item}
@@ -139,7 +142,9 @@ export default async function VaultPage({ searchParams }: Props) {
             </div>
           ) : (
             <p className="mt-14 text-center font-display text-2xl text-petal-100/50 italic">
-              The galleries stand empty. The Rose is patient.
+              {items.length > 0
+                ? 'Nothing of that description is kept here. Or nothing you may see.'
+                : 'The galleries stand empty. The Rose is patient.'}
             </p>
           )}
 
@@ -176,14 +181,16 @@ function VaultCard({ item, mayAmend }: { item: VaultItem; mayAmend: boolean }) {
   return (
     <article className="glass flex flex-col overflow-hidden rounded-3xl transition duration-500 hover:-translate-y-0.5 hover:border-petal-300/25">
       {image?.url && image.width && image.height ? (
-        <Image
-          src={image.url}
-          alt={image.alt}
-          width={image.width}
-          height={image.height}
-          unoptimized
-          className={`h-48 w-full object-cover ${denied ? 'opacity-40 grayscale' : ''}`}
-        />
+        <Link href={`/vault/${item.id}`} tabIndex={-1} aria-hidden>
+          <Image
+            src={image.url}
+            alt=""
+            width={image.width}
+            height={image.height}
+            unoptimized
+            className={`h-48 w-full object-cover ${denied ? 'opacity-40 grayscale' : ''}`}
+          />
+        </Link>
       ) : null}
 
       <div className="flex flex-1 flex-col p-7">
@@ -195,16 +202,16 @@ function VaultCard({ item, mayAmend }: { item: VaultItem; mayAmend: boolean }) {
             denied ? 'line-through decoration-petal-300/40' : ''
           }`}
         >
-          {item.name}
+          <Link href={`/vault/${item.id}`} className="transition hover:text-petal-200">
+            {item.name}
+          </Link>
         </h3>
-        <p className="mt-4 flex-1 text-sm/6 whitespace-pre-line text-petal-100/60">
+        <p className="mt-4 line-clamp-5 flex-1 text-sm/6 whitespace-pre-line text-petal-100/60">
           {item.description}
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-2 text-[11px] tracking-[0.2em] uppercase">
-          <span className={`rounded-full border px-2.5 py-0.5 ${RARITY_TINT[item.rarity]}`}>
-            {labelOf(RARITIES, item.rarity)}
-          </span>
+          <RarityMark rarity={item.rarity} />
           <span className="rounded-full border border-petal-300/20 px-2.5 py-0.5 text-petal-200/80">
             {labelOf(VISIBILITIES, item.visibility)}
           </span>
