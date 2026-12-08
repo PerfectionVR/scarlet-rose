@@ -60,6 +60,7 @@ Only the `identify` scope is requested: the site stores the Discord user ID and 
 | `npm run build` / `start`    | Production build and serve                                      |
 | `npm run lint` / `lint:fix`  | ESLint across the project                                       |
 | `npm run typecheck`          | TypeScript type check                                           |
+| `npm test`                   | Unit tests for the vault access rules                           |
 | `npm run generate:types`     | Generate `src/payload-types.ts` from the Payload config         |
 | `npm run generate:importmap` | Regenerate the admin import map (run after adding admin components) |
 
